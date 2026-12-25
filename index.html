@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Stacked: see what your pay-later plans really add up to</title>
+  <meta name="description" content="Put all your Buy Now, Pay Later plans in one place. See the day they all land at once, and check if you can afford one more.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='15' y='58' width='70' height='18' rx='6' fill='%230071e3'/%3E%3Crect x='22' y='36' width='56' height='18' rx='6' fill='%23ff9f0a'/%3E%3Crect x='29' y='14' width='42' height='18' rx='6' fill='%23ff375f'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-in">
+      <a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Stacked</a>
+      <div class="nav-actions">
+        <button class="btn ghost small" id="exSam" type="button">Example: stacked up</button>
+        <button class="btn ghost small" id="exMaya" type="button">Example: doing fine</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow">Buy Now, Pay Later planner</p>
+      <h1>Pay later<br><span class="grad">adds up.</span></h1>
+      <p class="lead">Put all your pay-later plans in one place. See the day they all land at once, before it happens.</p>
+      <div class="hero-ctas">
+        <a class="btn primary big" href="#money">Get started</a>
+        <button class="btn link" id="heroExample" type="button">or try an example →</button>
+      </div>
+    </section>
+
+    <!-- Result, shown once there is something to show -->
+    <section id="picture" class="section" hidden aria-labelledby="pictureTitle">
+      <p class="step">Your picture</p>
+      <h2 id="pictureTitle">Here's what's coming.</h2>
+      <div id="headline" class="headline" role="status"></div>
+      <div class="tiles">
+        <div class="tile"><span class="tile-label">Still to pay</span><span id="tOwed" class="tile-num"></span></div>
+        <div class="tile"><span class="tile-label">Crunch day</span><span id="tCrunch" class="tile-num"></span><span id="tCrunchSub" class="tile-sub"></span></div>
+        <div class="tile"><span class="tile-label">Debt-free by</span><span id="tFree" class="tile-num"></span></div>
+        <div class="tile"><span class="tile-label">Of your next 3 months' pay</span><span id="tShare" class="tile-num"></span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Pay period by pay period</h3>
+          <div class="legend"><span class="dot green"></span>OK <span class="dot amber"></span>Tight <span class="dot red"></span>Short</div>
+        </div>
+        <ol id="periods" class="periods"></ol>
+      </div>
+
+      <div id="riskCard" class="card risk" hidden>
+        <h3>Payments that might fail</h3>
+        <p class="muted">There isn't enough money for these on the day. A failed payment can mean a late fee.</p>
+        <ul id="riskList" class="risk-list"></ul>
+        <p class="tip"><strong>What you can do:</strong> move money aside before these dates, or ask the provider to move the payment date. Most let you change it once, for free.</p>
+      </div>
+
+      <div class="row-actions">
+        <button class="btn" id="icsBtn" type="button">📅 Add all payments to my calendar</button>
+      </div>
+    </section>
+
+    <!-- Can I afford one more? -->
+    <section id="checkSec" class="section" hidden aria-labelledby="checkTitle">
+      <p class="step">Before you tap "Pay later"</p>
+      <h2 id="checkTitle">Can I afford one more?</h2>
+      <div class="card">
+        <form id="checkForm" class="grid3" novalidate>
+          <label>What is it? <input id="ckStore" type="text" maxlength="40" placeholder="New sneakers" autocomplete="off"></label>
+          <label>Price <span class="money"><span class="cur"></span><input id="ckPrice" type="number" min="1" step="0.01" inputmode="decimal" placeholder="120" required></span></label>
+          <button class="btn primary" type="submit">Check it</button>
+        </form>
+        <p class="muted small">Checks a "pay in 4" plan: first payment today, then every 2 weeks.</p>
+        <div id="verdict" class="verdict" hidden role="status"></div>
+      </div>
+    </section>
+
+    <!-- Step 1: money -->
+    <section id="money" class="section" aria-labelledby="moneyTitle">
+      <p class="step">Step 1</p>
+      <h2 id="moneyTitle">Your money.</h2>
+      <div class="card">
+        <form id="moneyForm" class="grid" novalidate>
+          <label>Money you have right now <small>after this month's bills</small>
+            <span class="money"><span class="cur"></span><input id="mBalance" type="number" min="0" step="0.01" inputmode="decimal" placeholder="100"></span></label>
+          <label>Take-home pay <small>what lands in your account</small>
+            <span class="money"><span class="cur"></span><input id="mPay" type="number" min="0" step="0.01" inputmode="decimal" placeholder="500"></span></label>
+          <label>How often you get paid
+            <select id="mFreq"><option value="weekly">Every week</option><option value="biweekly" selected>Every 2 weeks</option><option value="monthly">Every month</option></select></label>
+          <label>Next payday <input id="mNext" type="date"></label>
+          <label>Regular bills each month <small>rent, phone, travel</small>
+            <span class="money"><span class="cur"></span><input id="mBills" type="number" min="0" step="0.01" inputmode="decimal" placeholder="300"></span></label>
+          <label>Currency
+            <select id="mCur"><option>$</option><option>£</option><option>€</option><option>₹</option><option>Rs</option><option>A$</option><option>C$</option></select></label>
+        </form>
+      </div>
+    </section>
+
+    <!-- Step 2: plans -->
+    <section id="plansSec" class="section" aria-labelledby="plansTitle">
+      <p class="step">Step 2</p>
+      <h2 id="plansTitle">Your pay-later plans.</h2>
+
+      <div class="card">
+        <h3>Paste a confirmation email</h3>
+        <p class="muted">Copy the email you got when you bought something with "pay later", and paste it here. Stacked reads it for you.</p>
+        <label class="sr-only" for="paste">Confirmation email</label>
+        <textarea id="paste" rows="6" spellcheck="false" maxlength="5000" placeholder="Thanks for your order at…&#10;4 interest-free payments of $32.50, every 2 weeks…&#10;Next payment: …"></textarea>
+        <div class="row-actions">
+          <button class="btn primary" id="readBtn" type="button">Read it</button>
+          <button class="btn link" id="sampleBtn" type="button">Use a sample email</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 id="formTitle">Or type it in</h3>
+        <form id="planForm" class="grid" novalidate>
+          <label>Store or item <input id="pStore" type="text" maxlength="40" placeholder="Stride Shoes" autocomplete="off" required></label>
+          <label>Each payment <span class="money"><span class="cur"></span><input id="pEach" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="32.50" required></span></label>
+          <label>Payments left <input id="pLeft" type="number" min="1" max="48" step="1" inputmode="numeric" placeholder="3" required></label>
+          <label>How often <select id="pFreq"><option value="weekly">Every week</option><option value="biweekly" selected>Every 2 weeks</option><option value="monthly">Every month</option></select></label>
+          <label>Next payment date <input id="pNext" type="date" required></label>
+          <label>Late fee <small>if a payment fails</small>
+            <span class="money"><span class="cur"></span><input id="pFee" type="number" min="0" step="0.01" inputmode="decimal" placeholder="7"></span></label>
+          <div class="form-end">
+            <p id="formMsg" class="form-msg" role="alert"></p>
+            <button class="btn primary" type="submit" id="addBtn">Add plan</button>
+          </div>
+        </form>
+      </div>
+
+      <ul id="planList" class="plan-list" aria-label="Your plans"></ul>
+      <p id="noPlans" class="muted center">No plans yet. Paste an email, type one in, or try an example at the top.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Stacked is a planning tool, not financial advice. Everything stays in this browser: no account, nothing is sent anywhere.</p>
+    <p><button class="btn link" id="resetBtn" type="button">Start over</button> · <a href="tests/test.html">Tests</a></p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/schedule.js"></script>
+  <script src="js/parse.js"></script>
+  <script src="js/examples.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
